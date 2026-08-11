@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Member {
+  id           Int      @id(map: "Members_pkey") @default(autoincrement())
+  nickname     String?  @db.VarChar(100)
+  status       Int?
+  comment      String?
+  is_archieved Boolean?
+  teams        Team[] 
+
+  @@map("members")
+}
+
+
+model Team {
+  id         Int  @id @default(autoincrement())
+  member_id  Int
+  power      Decimal?  @db.Decimal
+  faction    Int?
+  date       DateTime? @db.Date
+  fortress   Int?
+  is_ongoing Boolean
+  member     Member   @relation(fields: [member_id], references: [id])
+
+  @@map("teams")
+}
