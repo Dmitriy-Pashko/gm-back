@@ -1,3 +1,5 @@
+import { Request } from 'express';
+
 import { prisma } from '@/db/prisma';
 import { Prisma } from '@prisma/client';
 // import { Prisma } from '@/generated/prisma/client';
@@ -5,13 +7,6 @@ import { Prisma } from '@prisma/client';
 // type Member = Prisma.MemberGetPayload<{}>;
 
 type CreateTeam = Prisma.TeamCreateInput;
-// type TeamPreview = Prisma.TeamGetPayload<{
-//   select: {
-//     id: true;
-//     member_id: true;
-//     date: true;
-//   };
-// }>;
 
 type CreateTeamDTO = {
   power?: number;
@@ -20,40 +15,38 @@ type CreateTeamDTO = {
   member_id: number;
 };
 
-export const getCurrentEventTeams = async () => {
+export const getCurrentEventTeams = async (req: Request) => {
   try {
     const teams = await prisma.team.findMany({
       select: {
         id: true,
-        power: true,
-        faction: true,
-        fortress: true,
         member: {
           select: {
             nickname: true,
           },
         },
+        date: true,
+        fortress: true,
+        power: true,
+        faction: true,
       },
       where: {
         is_ongoing: true,
       },
-      orderBy: {
-        fortress: 'asc',
-      },
     });
 
-    const teamsGroupedBcyFortress = teams.reduce(
-      (acc, team) => {
-        if (!team.fortress) return acc;
-        const fortress_key = `fortress_${team.fortress}`;
-        if (!acc[fortress_key]) acc[fortress_key] = [];
-        acc[fortress_key].push(team);
-        return acc;
-      },
-      {} as Record<string, typeof teams>,
-    );
+    const grouped = teams.reduce((map, team) => {
+      if (!map.has(team.fortress)) map.set(team.fortress, []);
+      map.get(team.fortress).push(team);
+      return map;
+    }, new Map());
 
-    return { success: true, data: teamsGroupedBcyFortress };
+    const result = Array.from(grouped, ([fort, players]) => ({
+      fort,
+      players,
+    }));
+
+    return { success: true, data: result };
   } catch (error) {
     console.error('Service error:', error);
     return { success: false, error: 'Database query failed' };

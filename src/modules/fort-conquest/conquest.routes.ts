@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import {
-  getTeams,
+  getFortresses,
   createTeam,
 } from '@/modules/fort-conquest/conquest.controller';
 
@@ -17,7 +17,7 @@ const router = Router();
  *       200:
  *         description: List of teams in fortresses
  */
-router.get('/', getTeams);
+router.get('/', getFortresses);
 
 /**
  * @openapi

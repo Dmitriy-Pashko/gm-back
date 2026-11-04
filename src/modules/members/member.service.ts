@@ -30,12 +30,16 @@ export const getAllMembers = async () => {
           take: 1,
         },
       },
+      where: {
+        is_archieved: false,
+      },
     });
 
     const memberLatestDates = membersWithLatestDate.map(
       (member: MemberWithTeams) => ({
         member_id: member.id,
         latestDate: member.teams[0]?.date ?? null,
+        nickname: member.nickname,
       }),
     );
 
@@ -44,25 +48,24 @@ export const getAllMembers = async () => {
         async ({
           member_id,
           latestDate,
+          nickname,
         }: {
           member_id: number;
           latestDate: Date | null;
+          nickname: string | null;
         }) => {
-          if (!latestDate) return null;
+          // if (!latestDate) return null;
 
           const teams = await prisma.team.findMany({
             where: {
               member_id,
               date: latestDate,
-            },
-            include: {
-              member: true,
-            },
+            }
           });
 
           return {
             member_id,
-            memberName: teams[0]?.member.nickname,
+            nickname,
             latestDate,
             teams,
           };

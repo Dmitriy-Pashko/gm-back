@@ -1,8 +1,8 @@
 import { Request, Response, NextFunction } from 'express';
 import * as conquestService from './conquest.service';
 
-export const getTeams = async (req: Request, res: Response) => {
-  const result = await conquestService.getCurrentEventTeams();
+export const getFortresses = async (req: Request, res: Response) => {
+  const result = await conquestService.getCurrentEventTeams(req);
 
   if (!result.success || !result.data) {
     return res.status(500).json({ error: result.error });
