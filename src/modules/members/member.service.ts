@@ -8,7 +8,9 @@ type MemberWithTeams = {
   id: number;
   nickname: string | null;
   teams: {
-    date: Date | null;
+    event: {
+      date: Date | null;
+    };
   }[];
 };
 
@@ -17,28 +19,34 @@ type CreateMember = Prisma.MemberCreateInput;
 export const getAllMembers = async () => {
   try {
     const membersWithLatestDate = await prisma.member.findMany({
+      where: {
+        is_archieved: false,
+        // teams: { some: {} },
+      },
       select: {
         id: true,
         nickname: true,
         teams: {
           select: {
-            date: true,
+            event: {
+              select: {
+                date: true,
+              },
+            },
           },
           orderBy: {
-            date: 'desc',
+            event: { date: 'desc' },
           },
           take: 1,
+          include: { event: true },
         },
-      },
-      where: {
-        is_archieved: false,
       },
     });
 
     const memberLatestDates = membersWithLatestDate.map(
       (member: MemberWithTeams) => ({
         member_id: member.id,
-        latestDate: member.teams[0]?.date ?? null,
+        latestDate: member.teams[0]?.event?.date ?? null,
         nickname: member.nickname,
       }),
     );
@@ -60,7 +68,7 @@ export const getAllMembers = async () => {
             where: {
               member_id,
               date: latestDate,
-            }
+            },
           });
 
           return {

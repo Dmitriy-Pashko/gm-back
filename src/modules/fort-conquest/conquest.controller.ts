@@ -21,12 +21,13 @@ export const createTeam = async (
   next: NextFunction,
 ) => {
   try {
-    const { power, fortress, faction, member_id } = req.body;
+    const { power, fortress, faction, member_id, event_id } = req.body;
     const team = await conquestService.createTeam({
       power,
       fortress,
       faction,
       member_id,
+      event_id,
     });
     res.status(201).json(team);
   } catch (error) {

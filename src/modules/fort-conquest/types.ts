@@ -7,13 +7,12 @@ export const getTeamQuery = {
     member: {
       select: {
         nickname: true,
-      }
+      },
     },
-    date: true,
     fortress: true,
     power: true,
     faction: true,
-  }
+  },
 } satisfies Prisma.TeamFindManyArgs;
 
 // // 2. Derive the result type from the query itself

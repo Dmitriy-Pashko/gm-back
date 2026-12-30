@@ -22,12 +22,21 @@ model Member {
 model Team {
   id         Int  @id @default(autoincrement())
   member_id  Int
+  event_id   Int
   power      Decimal?  @db.Decimal
   faction    Int?
-  date       DateTime? @db.Date
   fortress   Int?
-  is_ongoing Boolean
   member     Member   @relation(fields: [member_id], references: [id])
+  event      Event   @relation(fields: [event_id], references: [id])
 
   @@map("teams")
+}
+
+model Event {
+  id         Int  @id @default(autoincrement())
+  is_ongoing Boolean
+  date       DateTime? @db.Date
+  teams      Team[] 
+
+  @@map("events")
 }
